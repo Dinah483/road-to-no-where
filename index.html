@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to Nowhere tracker</title>
+<meta name="claude:search" content="A dashboard that tracks master's scholarship applications as cards. Each card shows the deadline with a live countdown and a labelled cost line for the application fee, English test, tuition, flights, accommodation, living costs and visa, marked covered, amount or still to check. Summary tiles total the cost to apply and the cost if you win. Looks like a Notion board; filter and sort buttons sit at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: summary tiles on top, then a filterable grid of application cards. One column on phones. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#15212b; --muted:#5b6b78; --line:#dde3e8;
+  --accent:#0f6e73; --accent-soft:#dff1f1;
+  --good:#17803d; --bad:#c42b2b; --warn:#a15c00; --warn-soft:#fdf0d8; --bad-soft:#fbe3e3; --good-soft:#e1f4e7; --grey-soft:#eceff2;
+  --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-display:'Fraunces',Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f161c; --surface:#18222b; --ink:#e8eef3; --muted:#9aabb8; --line:#2a3743;
+    --accent:#52c2c8; --accent-soft:#16363a;
+    --good:#4cd07d; --bad:#ff7a7a; --warn:#f0b455; --warn-soft:#3a2d12; --bad-soft:#3d1c1c; --good-soft:#15341f; --grey-soft:#222e38;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f161c; --surface:#18222b; --ink:#e8eef3; --muted:#9aabb8; --line:#2a3743;
+  --accent:#52c2c8; --accent-soft:#16363a;
+  --good:#4cd07d; --bad:#ff7a7a; --warn:#f0b455; --warn-soft:#3a2d12; --bad-soft:#3d1c1c; --good-soft:#15341f; --grey-soft:#222e38;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 56px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:18px}
+h1{font-family:var(--font-display);font-weight:600;font-size:clamp(1.6rem,5vw,2.2rem);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.asof{color:var(--muted);font-size:.9rem}
+.asof b{color:var(--ink);font-weight:600}
+</style>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>Road to Nowhere</h1>
+    <div class="asof">Scholarship applications &middot; amounts in Namibian dollars (N$) &middot; costs researched <b>24 Dec 2026</b></div>
+  </div>
+  <div class="asof" id="rates">EUR 1 = N$19 &middot; GBP 1 = N$22.5 &middot; USD 1 = N$17</div>
+</header>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.tile .k{color:var(--muted);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tile .v{font-size:1.65rem;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{color:var(--muted);font-size:.85rem;margin-top:2px}
+.tile.hot{border-color:var(--warn)}
+.tile.hot .v{color:var(--warn)}
+</style>
+<section class="tiles" id="tiles" aria-label="Summary"></section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.9rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:38px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#08262a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#08262a}}
+.sort{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+.sort select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:38px}
+.chip:focus-visible,.sort select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<div class="bar">
+  <div class="chips" role="group" aria-label="Filter applications">
+    <button class="chip" id="f-all" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" id="f-open" data-f="open" aria-pressed="false">Open</button>
+    <button class="chip" id="f-soon" data-f="soon" aria-pressed="false">Due in 30 days</button>
+    <button class="chip" id="f-closed" data-f="closed" aria-pressed="false">Closed</button>
+  </div>
+  <label class="sort" for="sort">Sort by
+    <select id="sort">
+      <option value="due">Deadline</option>
+      <option value="win">Cost if I win (lowest first)</option>
+      <option value="name">Name</option>
+    </select>
+  </label>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.closed{opacity:.78}
+.card h2{font-size:1.1rem;margin:0;line-height:1.25;text-wrap:balance}
+.where{color:var(--muted);font-size:.85rem;margin-top:2px}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pill{flex:none;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.open{background:var(--good-soft);color:var(--good)}
+.pill.soon{background:var(--warn-soft);color:var(--warn)}
+.pill.closed{background:var(--grey-soft);color:var(--muted)}
+.pill.none{background:var(--bad-soft);color:var(--bad)}
+.due{font-weight:600;font-size:.95rem}
+.due small{display:block;color:var(--muted);font-weight:400;font-size:.82rem;margin-top:1px}
+.lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:.92rem}
+.lines li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lines .lbl{color:var(--muted)}
+.lines .val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.val.cov{color:var(--muted)}
+.val.pay{color:var(--good)}
+.val.chk{color:var(--bad)}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.tot{background:var(--grey-soft);border-radius:8px;padding:8px 10px;min-width:0}
+.tot .tl{font-size:.74rem;color:var(--muted);font-weight:600}
+.tot .tv{font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tot .tv.chk{color:var(--bad)}
+.tot .tv.pay{color:var(--good)}
+.tot .tn{font-size:.72rem;color:var(--muted)}
+.note{font-size:.84rem;color:var(--muted);margin:0}
+.note b{color:var(--ink)}
+.empty{grid-column:1/-1;color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+</style>
+<main class="grid" id="grid" aria-live="polite"></main>
+
+<style>
+.legend{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.88rem;color:var(--muted)}
+.legend span b{font-weight:700}
+footer.src{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;font-size:.88rem;color:var(--muted)}
+footer.src h3{margin:0 0 8px;font-size:.95rem;color:var(--ink)}
+footer.src ul{margin:0;padding-left:18px;display:grid;gap:3px}
+footer.src a{color:var(--accent)}
+footer.src p{margin:12px 0 0}
+</style>
+<div class="legend">
+  <span><b>Covered</b> the scholarship pays</span>
+  <span><b style="color:var(--good)">N$ amount</b> you pay</span>
+  <span><b style="color:var(--bad)">To check</b> not confirmed yet</span>
+  <span><b>est.</b> date is an estimate for the next round</span>
+</div>
+
+<footer class="src">
+  <h3>Sources</h3>
+  <ul>
+    <li><a href="https://www.chevening.org/scholarships/what-does-a-chevening-scholarship-cover/">Chevening: what it covers</a></li>
+    <li><a href="https://deai.ulb.be/home/students/tuition-fees-scholarships/">DEAI: tuition fees and scholarships</a></li>
+    <li><a href="https://codas.dice.aalto.fi/scholarship.html">CoDaS: scholarships and fees</a></li>
+    <li><a href="https://stipendiumhungaricum.hu/news/apply-for-the-2027-2028-stipendium-hungaricum-scholarship-programme/">Stipendium Hungaricum: 2027/28 call</a></li>
+    <li><a href="https://www.maastrichtuniversity.nl/support/your-studies-begin/coming-maastricht-university-abroad/scholarships/maastricht-university">Maastricht: NL-High Potential scholarship</a></li>
+    <li><a href="https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme">Radboud Scholarship Programme</a></li>
+    <li><a href="https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarship/">Commonwealth Master's Scholarships</a></li>
+    <li><a href="https://dur.ac.uk/study/scholarships/postgraduate/ruth-first-scholarship/">Ruth First Scholarship, Durham</a></li>
+  </ul>
+  <p>Exchange rates are approximate (late 2026). Dates marked est. are guesses from the previous round and move when the next call is published. Every figure here comes from scholarship pages read on 24 Dec 2026; confirm on the official page before you pay anything.</p>
+</footer>
+</div>
+
+<script>
+/* Cost values: a number is the amount you pay in N$ (0 = covered, or free for fee lines). null = still to check.
+   If you update a card in chat, only this list changes. */
+var APPS = [
+  {name:"Chevening", where:"United Kingdom", due:"2027-10-05", est:true,
+   c:{fee:0, eng:null, tui:0, fly:0, hou:0, liv:0, visa:0}, docs:null, dep:null,
+   note:"Covers tuition, economy flights, stipend, arrival and departure allowances and your visa fee. The 2027/28 round closed on 6 Oct 2026. Your English test is not covered."},
+  {name:"DEAI", where:"Belgium, Spain, Italy and France (Erasmus Mundus)", due:"2027-01-11", est:false,
+   c:{fee:null, eng:6700, tui:0, fly:null, hou:0, liv:0, visa:null}, docs:null, dep:null,
+   note:"Full scholarship: tuition, insurance and EUR 1,400 a month for up to 24 months. English: IELTS 5.5 or TOEFL iBT 72. References due 18 Jan 2027."},
+  {name:"CoDaS", where:"Finland, France, Portugal, Germany, Spain (Erasmus Mundus)", due:"2027-01-05", est:false,
+   c:{fee:null, eng:6700, tui:0, fly:null, hou:0, liv:0, visa:null}, docs:null, dep:null,
+   note:"Closes 5 Jan 2027 at 15:00 (UTC+2); documents due 12 Jan. Scholarship pays the EUR 8,000 a year fee plus EUR 1,400 a month for up to 24 months."},
+  {name:"EDISS", where:"Finland, Sweden, Italy, Spain (Erasmus Mundus)", due:"2027-01-12", est:false,
+   c:{fee:null, eng:6700, tui:0, fly:null, hou:0, liv:0, visa:null}, docs:null, dep:null,
+   note:"Closes 12 Jan 2027 at 15:00 Helsinki time. Scholarship covers participation costs, insurance and EUR 1,400 a month for 24 months. A motivation video replaces the letter."},
+  {name:"Stipendium Hungaricum", where:"Hungary", due:"2027-01-15", est:false,
+   c:{fee:0, eng:null, tui:0, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Deadline confirmed: 15 Jan 2027, 14:00 CET. Tuition exempt, stipend, housing contribution and insurance. Flights are not covered. Namibia is a listed sending country."},
+  {name:"Danish Government Scholarship", where:"Denmark", due:"2027-01-15", est:false,
+   c:{fee:null, eng:null, tui:0, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Each university decides who gets the waiver. Copenhagen closes 15 Jan 2027, SDU 1 Feb 2027. Check the university's own page. Copenhagen may charge an application fee."},
+  {name:"Radboud University Scholarship", where:"Netherlands", due:"2027-01-31", est:false,
+   c:{fee:null, eng:null, tui:52650, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Partial: tuition falls to about EUR 2,771 instead of about EUR 18,000, and you pay that. Scholarship box by 31 Jan 2027; file complete by 14 Feb."},
+  {name:"Türkiye Scholarships", where:"Türkiye", due:"2027-02-20", est:false,
+   c:{fee:0, eng:null, tui:0, fly:0, hou:0, liv:0, visa:null}, docs:null, dep:null,
+   note:"Window reported as 10 Jan to 20 Feb 2027; confirm on the official site. Master's applicants must be under 30."},
+  {name:"Ruth First Scholarship", where:"United Kingdom (Durham)", due:"2027-02-28", est:false,
+   c:{fee:0, eng:null, tui:0, fly:0, hou:0, liv:0, visa:null}, docs:null, dep:null,
+   note:"Covers tuition, a 12-month stipend, one return flight, accommodation and meals at St Chad's, and a settlement allowance. One source says 1 Mar; confirm the date. English test comes later as an offer condition."},
+  {name:"Australia Awards", where:"Australia", due:"2027-04-30", est:true,
+   c:{fee:null, eng:null, tui:0, fly:0, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"The 2027 intake closed on 30 Apr 2026; the date shown is the estimate for 2028. Housing and living are only a contribution."},
+  {name:"Japan Government (MEXT)", where:"Japan", due:"2027-06-04", est:true,
+   c:{fee:null, eng:null, tui:0, fly:0, hou:null, liv:0, visa:null}, docs:null, dep:null,
+   note:"The 2027 round closed at the embassy in Windhoek on 5 Jun 2026. Zeros come from MEXT's usual terms; confirm when the next guidelines come out."},
+  {name:"Commonwealth Master's", where:"United Kingdom", due:"2027-10-19", est:true,
+   c:{fee:0, eng:null, tui:0, fly:0, hou:null, liv:0, visa:null}, docs:null, dep:null,
+   note:"Round for 2027/28 closed on 20 Oct 2026. Covers tuition, stipend and flights. Check Namibia is on the Master's list."},
+  {name:"DAAD EPOS", where:"Germany", due:null, est:false,
+   c:{fee:null, eng:null, tui:null, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Deadlines are set per course and the one found (15 Oct 2026) has passed. Check that Namibia and your field qualify before spending time here."},
+  {name:"Maastricht University", where:"Netherlands", due:"2026-12-10", est:false,
+   c:{fee:null, eng:null, tui:0, fly:null, hou:0, liv:0, visa:null}, docs:null, dep:null,
+   note:"Missed for 2027: the programme application had to be complete by 10 Dec 2026. Winners get a tuition waiver and about EUR 1,550 a month. Only about 2% win."},
+  {name:"Petrofund", where:"Namibia / overseas MSc", due:"2026-10-30", est:false,
+   c:{fee:null, eng:null, tui:null, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"The 2027 call closed on 30 Oct 2026. Only listed petroleum-related fields are funded, and the call gives no amounts. UK applicants also apply to Chevening."}
+];
+</script>
+
+<script>
+(function(){
+  var LINES = [
+    ["fee","Application fee","fee"],["eng","English test","fee"],["tui","Tuition fees","cov"],
+    ["fly","Flights","cov"],["hou","Accommodation","cov"],["liv","Living costs","cov"],["visa","Visa costs","cov"]
+  ];
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var today = new Date(); today.setHours(0,0,0,0);
+  var filter = "all";
+
+  function money(n){ return "N$" + Number(n).toLocaleString("en-US"); }
+  function parse(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function days(a){ return a.due ? Math.round((parse(a.due)-today)/86400000) : null; }
+  function dateText(a){ var d=parse(a.due); return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear(); }
+  function state(a){
+    var d=days(a);
+    if(d===null) return "none";
+    if(d<0) return "closed";
+    return d<=30 ? "soon" : "open";
+  }
+  function isActive(a){ var s=state(a); return s==="open"||s==="soon"; }
+
+  function applyCost(a){
+    var parts=[a.c.fee,a.c.eng], known=0, missing=0, i;
+    for(i=0;i<parts.length;i++){ if(parts[i]==null) missing++; else known+=parts[i]; }
+    if(a.docs!=null) known+=a.docs;
+    return {known:known, missing:missing};
+  }
+  function winCost(a){
+    var parts=[a.dep,a.c.tui,a.c.fly,a.c.hou,a.c.liv,a.c.visa], known=0, missing=0, i;
+    for(i=0;i<parts.length;i++){ if(parts[i]==null){ if(i>0) missing++; } else known+=parts[i]; }
+    return {known:known, missing:missing};
+  }
+
+  function lineHtml(a,l){
+    var v=a.c[l[0]], cls, txt;
+    if(v==null){ cls="chk"; txt="⏳ to check"; }
+    else if(v===0){ cls="cov"; txt = l[2]==="fee" ? "✅ Free" : "✅ Covered"; }
+    else { cls="pay"; txt="❌ "+money(v); }
+    return '<li><span class="lbl">'+l[1]+'</span><span class="val '+cls+'">'+txt+'</span></li>';
+  }
+  function totalHtml(label,t,sub){
+    var cls = t.known>0 ? "pay" : (t.missing>0 ? "chk" : "");
+    var main = t.known>0 ? money(t.known) : (t.missing>0 ? "to check" : "N$0");
+    var note = t.missing>0 ? (t.known>0 ? "+ "+t.missing+" to check" : "") : sub;
+    return '<div class="tot"><div class="tl">'+label+'</div><div class="tv '+cls+'">'+main+'</div>'+(note?'<div class="tn">'+note+'</div>':'')+'</div>';
+  }
+  function cardHtml(a){
+    var st=state(a), d=days(a), pillTxt, dueMain, dueSub="";
+    if(st==="none"){ pillTxt="No date"; dueMain="Deadline: to set"; }
+    else {
+      dueMain = dateText(a) + (a.est ? " (est.)" : "");
+      if(d<0){ pillTxt="Closed"; dueSub = Math.abs(d)+" day"+(Math.abs(d)===1?"":"s")+" ago"; }
+      else if(d===0){ pillTxt="Due today"; dueSub="Closes today"; }
+      else { pillTxt = st==="soon" ? "Due soon" : "Open"; dueSub = d+" day"+(d===1?"":"s")+" left"; }
+    }
+    var out='<article class="card '+(st==="closed"?"closed":"")+'">';
+    out+='<div class="head"><div><h2>'+a.name+'</h2><div class="where">'+a.where+'</div></div><span class="pill '+st+'">'+pillTxt+'</span></div>';
+    out+='<div class="due">📅 '+dueMain+(dueSub?'<small>'+dueSub+'</small>':'')+'</div>';
+    out+='<ul class="lines">'+LINES.map(function(l){return lineHtml(a,l);}).join("")+'</ul>';
+    out+='<div class="totals">'+totalHtml("Application cost",applyCost(a),"Nothing to pay now")+totalHtml("If I win",winCost(a),"Nothing left to pay")+'</div>';
+    out+='<p class="note">'+a.note+'</p></article>';
+    return out;
+  }
+
+  function sorted(list){
+    var mode=document.getElementById("sort").value, copy=list.slice();
+    function rank(a){ var s=state(a); return s==="closed"?2:(s==="none"?1:0); }
+    if(mode==="name") copy.sort(function(a,b){return a.name.localeCompare(b.name);});
+    else if(mode==="win") copy.sort(function(a,b){
+      var wa=winCost(a), wb=winCost(b);
+      var ka=(wa.missing>0?1e9:0)+wa.known, kb=(wb.missing>0?1e9:0)+wb.known;
+      return (rank(a)-rank(b)) || (ka-kb);
+    });
+    else copy.sort(function(a,b){
+      var r=rank(a)-rank(b); if(r) return r;
+      if(state(a)==="closed") return parse(b.due)-parse(a.due);
+      if(state(a)==="none") return 0;
+      return parse(a.due)-parse(b.due);
+    });
+    return copy;
+  }
+
+  function tiles(){
+    var act=APPS.filter(isActive), soon=APPS.filter(function(a){return state(a)==="soon";});
+    var next=null; act.forEach(function(a){ if(!next||parse(a.due)<parse(next.due)) next=a; });
+    var fees=0, feeMissing=0, eng=0, engMissing=false;
+    act.forEach(function(a){
+      if(a.c.fee==null) feeMissing++; else fees+=a.c.fee;
+      if(a.docs!=null) fees+=a.docs;
+      if(a.c.eng==null){ engMissing=true; } else if(a.c.eng>eng) eng=a.c.eng;
+    });
+    var apply=fees+eng, unknownCards=feeMissing;
+    var html='';
+    html+='<div class="tile"><div class="k">Open applications</div><div class="v">'+act.length+'</div><div class="s">'+APPS.filter(function(a){return state(a)==="closed";}).length+' closed, '+APPS.filter(function(a){return state(a)==="none";}).length+' without a date</div></div>';
+    html+='<div class="tile '+(soon.length?'hot':'')+'"><div class="k">Next deadline</div><div class="v">'+(next? days(next)+' days':'None')+'</div><div class="s">'+(next? next.name+', '+dateText(next):'')+'</div></div>';
+    html+='<div class="tile '+(soon.length?'hot':'')+'"><div class="k">Due in 30 days</div><div class="v">'+soon.length+'</div><div class="s">'+soon.map(function(a){return a.name;}).join(", ")+'</div></div>';
+    html+='<div class="tile"><div class="k">Cost to apply (open)</div><div class="v">'+money(apply)+'</div><div class="s">One English test counted once ('+money(eng)+'). '+unknownCards+' application fees still to check.</div></div>';
+    document.getElementById("tiles").innerHTML=html;
+  }
+
+  function render(){
+    var list=APPS.filter(function(a){
+      var s=state(a);
+      if(filter==="open") return s==="open"||s==="soon";
+      if(filter==="soon") return s==="soon";
+      if(filter==="closed") return s==="closed";
+      return true;
+    });
+    list=sorted(list);
+    document.getElementById("grid").innerHTML = list.length ? list.map(cardHtml).join("") : '<div class="empty">Nothing matches this filter.</div>';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(b){
+    b.addEventListener("click", function(){
+      filter=b.getAttribute("data-f");
+      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+      render();
+    });
+  });
+  document.getElementById("sort").addEventListener("change", render);
+
+  tiles(); render();
+})();
+</script>
+</body>
+</html>
