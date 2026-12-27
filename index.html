@@ -51,7 +51,7 @@ h1{font-family:var(--font-display);font-weight:600;font-size:clamp(1.6rem,5vw,2.
 <header class="top">
   <div>
     <h1>Road to Nowhere</h1>
-    <div class="asof">Scholarship applications &middot; amounts in Namibian dollars (N$) &middot; costs researched <b>24 Dec 2026</b></div>
+    <div class="asof">Scholarship applications &middot; amounts in Namibian dollars (N$) &middot; costs researched <b>27 Dec 2026</b></div>
   </div>
   <div class="asof" id="rates">EUR 1 = N$19 &middot; GBP 1 = N$22.5 &middot; USD 1 = N$17</div>
 </header>
@@ -153,10 +153,17 @@ footer.src p{margin:12px 0 0}
     <li><a href="https://stipendiumhungaricum.hu/news/apply-for-the-2027-2028-stipendium-hungaricum-scholarship-programme/">Stipendium Hungaricum: 2027/28 call</a></li>
     <li><a href="https://www.maastrichtuniversity.nl/support/your-studies-begin/coming-maastricht-university-abroad/scholarships/maastricht-university">Maastricht: NL-High Potential scholarship</a></li>
     <li><a href="https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme">Radboud Scholarship Programme</a></li>
+    <li><a href="https://www.kth.se/en/studies/master/2.64645/scholarships/kth-scholarship-1.72827">KTH Scholarship</a></li>
+    <li><a href="https://www.lunduniversity.lu.se/study/admission-degree-studies/scholarships-and-awards/lund-university-global-scholarship">Lund University Global Scholarship</a></li>
+    <li><a href="https://universityadmissions.se/en/apply-to-masters/pay-your-application-fee-non-eueea-masters/">University Admissions Sweden: SEK 900 fee</a></li>
+    <li><a href="https://www.epfl.ch/education/master/master-excellence-fellowships/how-to-apply/">EPFL Excellence Fellowships</a></li>
+    <li><a href="https://oead.at/en/to-austria/grants-and-scholarships/erhard-busek-grant">OeAD Erhard Busek Grant</a></li>
+    <li><a href="https://scholarships.unimelb.edu.au/awards/melbourne-international-excellence-scholarship-graduate">Melbourne International Excellence Scholarship</a></li>
+    <li><a href="https://australiaawardsafrica.org/awards/apply/">Australia Awards Africa: how to apply</a></li>
     <li><a href="https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarship/">Commonwealth Master's Scholarships</a></li>
     <li><a href="https://dur.ac.uk/study/scholarships/postgraduate/ruth-first-scholarship/">Ruth First Scholarship, Durham</a></li>
   </ul>
-  <p>Exchange rates are approximate (late 2026). Dates marked est. are guesses from the previous round and move when the next call is published. Every figure here comes from scholarship pages read on 24 Dec 2026; confirm on the official page before you pay anything.</p>
+  <p>Exchange rates are approximate (late 2026). Dates marked est. are guesses from the previous round and move when the next call is published. Every figure here comes from scholarship pages read on 24 and 27 Dec 2026; confirm on the official page before you pay anything.</p>
 </footer>
 </div>
 
@@ -183,8 +190,8 @@ var APPS = [
    c:{fee:null, eng:null, tui:0, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
    note:"Each university decides who gets the waiver. Copenhagen closes 15 Jan 2027, SDU 1 Feb 2027. Check the university's own page. Copenhagen may charge an application fee."},
   {name:"Radboud University Scholarship", where:"Netherlands", due:"2027-01-31", est:false,
-   c:{fee:null, eng:null, tui:52650, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
-   note:"Partial: tuition falls to about EUR 2,771 instead of about EUR 18,000, and you pay that. Scholarship box by 31 Jan 2027; file complete by 14 Feb."},
+   c:{fee:null, eng:null, tui:52650, fly:null, hou:null, liv:null, visa:0}, docs:null, dep:null,
+   note:"Partial: tuition falls to about EUR 2,771 (2027/28, still to be confirmed) instead of EUR 13,500 to 26,000, and you pay that. Also covers visa, residence permit and insurance. Tick the scholarship box by 31 Jan 2027, 23:59; file complete by 14 Feb. Two references and a CV are needed."},
   {name:"Türkiye Scholarships", where:"Türkiye", due:"2027-02-20", est:false,
    c:{fee:0, eng:null, tui:0, fly:0, hou:0, liv:0, visa:null}, docs:null, dep:null,
    note:"Window reported as 10 Jan to 20 Feb 2027; confirm on the official site. Master's applicants must be under 30."},
@@ -193,7 +200,7 @@ var APPS = [
    note:"Covers tuition, a 12-month stipend, one return flight, accommodation and meals at St Chad's, and a settlement allowance. One source says 1 Mar; confirm the date. English test comes later as an offer condition."},
   {name:"Australia Awards", where:"Australia", due:"2027-04-30", est:true,
    c:{fee:null, eng:null, tui:0, fly:0, hou:null, liv:null, visa:null}, docs:null, dep:null,
-   note:"The 2027 intake closed on 30 Apr 2026; the date shown is the estimate for 2028. Housing and living are only a contribution."},
+   note:"Namibia is on the Africa list. The 2027 intake closed on 30 Apr 2026; the 2028 round is due to open in Feb 2027, so the date shown is an estimate and you would start in 2028, not 2027. Housing and living are only a contribution."},
   {name:"Japan Government (MEXT)", where:"Japan", due:"2027-06-04", est:true,
    c:{fee:null, eng:null, tui:0, fly:0, hou:null, liv:0, visa:null}, docs:null, dep:null,
    note:"The 2027 round closed at the embassy in Windhoek on 5 Jun 2026. Zeros come from MEXT's usual terms; confirm when the next guidelines come out."},
@@ -208,7 +215,28 @@ var APPS = [
    note:"Missed for 2027: the programme application had to be complete by 10 Dec 2026. Winners get a tuition waiver and about EUR 1,550 a month. Only about 2% win."},
   {name:"Petrofund", where:"Namibia / overseas MSc", due:"2026-10-30", est:false,
    c:{fee:null, eng:null, tui:null, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
-   note:"The 2027 call closed on 30 Oct 2026. Only listed petroleum-related fields are funded, and the call gives no amounts. UK applicants also apply to Chevening."}
+   note:"The 2027 call closed on 30 Oct 2026. Only listed petroleum-related fields are funded, and the call gives no amounts. UK applicants also apply to Chevening."},
+  {name:"KTH Scholarship", where:"Sweden (Stockholm)", due:"2027-01-15", est:false,
+   c:{fee:1600, eng:null, tui:0, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Tuition only, for both years if first-year results are satisfactory. Apply to a two-year KTH master's as first priority and pay the SEK 900 (about N$1,600) fee; documents due 1 Feb, results 1 Apr. Living costs are not covered. The Swedish Institute scholarship does not list Namibia."},
+  {name:"Lund University Global Scholarship", where:"Sweden (Lund)", due:"2027-01-15", est:false,
+   c:{fee:1600, eng:null, tui:null, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Programme application closes 15 Jan 2027 on universityadmissions.se (SEK 900 fee, about N$1,600). The scholarship form follows in February; the 2027 date is not announced. It cuts part or all of the tuition, and the share depends on the faculty budget. Nothing for living costs."},
+  {name:"ETH Zurich ESOP", where:"Switzerland", due:"2026-11-30", est:false,
+   c:{fee:null, eng:null, tui:0, fly:null, hou:0, liv:0, visa:null}, docs:null, dep:null,
+   note:"Missed for 2027: the window was 1 to 30 Nov 2026. Pays CHF 13,500 a semester plus a tuition waiver for the whole master's. Very selective (about 60 awards). The next window should be Nov 2027 for a 2028 start."},
+  {name:"EPFL Excellence Fellowship", where:"Switzerland (Lausanne)", due:"2026-12-15", est:false,
+   c:{fee:null, eng:null, tui:null, fly:null, hou:null, liv:0, visa:null}, docs:null, dep:null,
+   note:"Missed for 2027: the master's application had to be paid and validated by 15 Dec 2026. Gives CHF 10,000 a semester for up to 4 semesters, one application for admission and fellowship. Expect the same date next year."},
+  {name:"Helmut Veith Stipend (TU Wien)", where:"Austria (Vienna)", due:"2026-11-30", est:false,
+   c:{fee:null, eng:null, tui:0, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Women only, computer science master's taught in English (includes Data Science). Missed this year: deadline 30 Nov 2026. Pays EUR 7,000 a year for up to two years plus a tuition waiver. Needs unconditional admission and IELTS 6.5."},
+  {name:"OeAD Erhard Busek Grant", where:"Austria", due:null, est:false,
+   c:{fee:null, eng:null, tui:0, fly:null, hou:null, liv:0, visa:null}, docs:null, dep:null,
+   note:"EUR 1,300 a month for a two-year master's, up to EUR 1,200 travel, tuition waived. You cannot apply directly: get unconditional admission first, then the university nominates you. Eligibility follows the DAC aid list 2022/23, where Namibia was upper-middle income, so you may not qualify. Ask OeAD before spending time."},
+  {name:"University of Melbourne scholarships", where:"Australia", due:null, est:false,
+   c:{fee:null, eng:null, tui:null, fly:null, hou:null, liv:null, visa:null}, docs:null, dep:null,
+   note:"Partial only. The International Excellence Scholarship takes 20% off tuition automatically with a course offer, no separate form. The International Graduate Scholarship (need-based) lists Namibia as eligible; amount and dates are on the university page. Deadlines follow the course."}
 ];
 </script>
 
